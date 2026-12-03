@@ -130,4 +130,5 @@ $('back').onclick=function(){if(window.parent!==window)window.parent.postMessage
 window.addEventListener('message',function(e){if(e.source!==window.parent||e.origin!==location.origin)return;var d=e.data||{};if(d.type==='OPENQ_CUSTOM_GATE_RESPONSE'){$('notice').className='status '+(d.ok?'good':'bad');$('notice').textContent=d.message||'Architect response received.'}});
 resize(1);renderSaved();validate();
 })();
-</script></body></html>
+</script><script src="quolab-nexus-oracle-library.js"></script>
+</body></html>
