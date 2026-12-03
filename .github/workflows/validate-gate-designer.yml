@@ -1,12 +1,15 @@
 name: Validate Quantum Gate Designer
 on:
   push:
-    branches: ["feature/quantum-gate-designer"]
+    branches: ["feature/quantum-gate-designer", "feature/algorithm-oracle-library"]
   pull_request:
-    branches: ["web-preview"]
+    branches: ["web-preview", "main"]
     paths:
       - "index.html"
       - "quolab-nexus-gate-designer.html"
+      - "quolab-nexus-oracle-library.js"
+      - "docs/ORACLE_LIBRARY.md"
+      - "tests/oracle-library.test.js"
       - "quolab-nexus-architect.html"
       - "quolab-nexus-quantum-notebook.html"
       - "quolab-nexus-tool-connector.js"
@@ -28,6 +31,10 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('schemas/custom-gate.schema.json','utf8')); console.log('JSON schema syntax OK')"
           node tests/custom-gate-math.test.js
+      - name: Check oracle library JavaScript
+        run: |
+          node --check quolab-nexus-oracle-library.js
+          node tests/oracle-library.test.js
       - name: Check all inline JavaScript
         run: |
           python - <<'PY'
@@ -63,6 +70,7 @@ jobs:
           from pathlib import Path
           index=Path('index.html').read_text(encoding='utf-8')
           gate=Path('quolab-nexus-gate-designer.html').read_text(encoding='utf-8')
+          oracle=Path('quolab-nexus-oracle-library.js').read_text(encoding='utf-8')
           arch=Path('quolab-nexus-architect.html').read_text(encoding='utf-8')
           nb=Path('quolab-nexus-quantum-notebook.html').read_text(encoding='utf-8')
           assert "'gate-designer':'quolab-nexus-gate-designer.html'" in index
