@@ -34,6 +34,8 @@ assert.ok(shordStart >= 0 && qpeStart > shordStart, 'Shor discrete-log generator
 const shordGenerator = source.slice(shordStart, qpeStart);
 assert.match(shordGenerator, /qc\.x\(work\[0\]\)/, 'Shor discrete-log work register must start in |1>');
 assert.match(shordGenerator, /PermutationGate/, 'Shor discrete-log must construct modular permutation gates');
+assert.match(shordGenerator, /multiply_mod\(pow\(a, 2\*\*j, N\), N, n_work\)/, 'each exponent control must apply U_a^(2^j)');
+assert.match(shordGenerator, /multiply_mod\(pow\(b, 2\*\*j, N\), N, n_work\)/, 'each exponent control must apply U_b^(2^j)');
 
 const countStart = source.indexOf("if(id==='count')", generateStart);
 const buildStart = source.indexOf('\n}\nfunction build', countStart);
