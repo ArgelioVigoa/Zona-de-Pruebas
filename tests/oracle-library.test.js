@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync('quolab-nexus-oracle-library.js', 'utf8');
 const designer = fs.readFileSync('quolab-nexus-gate-designer.html', 'utf8');
+const notebook = fs.readFileSync('quolab-nexus-quantum-notebook.html', 'utf8');
 for (const id of ['deutsch','dj','bv','simon','shorf','shord','grover','qpe','count']) {
   assert(source.includes("id:'" + id + "'") || source.includes("id===' " + id), 'missing algorithm module: ' + id);
 }
@@ -14,6 +15,11 @@ for (const contract of ['qc.diagonal','mcx_pattern','QuantumCircuit(2*n)','pow(a
 assert(designer.includes('quolab-nexus-oracle-library.js'), 'oracle library script is not loaded');
 assert(source.includes('OPENQ_CUSTOM_GATE_NOTEBOOK'), 'Notebook handoff missing');
 assert(source.includes('olcustom'), 'custom-oracle entry point missing');
+assert.match(notebook, /d\.type==='OPENQ_CUSTOM_GATE_NOTEBOOK'/, 'Notebook must receive the Gate Designer Qiskit handoff');
+assert.match(notebook, /e\.source!==window\.parent\|\|e\.origin!==location\.origin/, 'Notebook handoff must validate its parent and origin');
+assert.match(notebook, /syncCircuitCellFromCode\(cell,d\.code\)/, 'Notebook must preserve the Qiskit source in a circuit cell');
+assert.match(notebook, /OPENQ_CUSTOM_GATE_NOTEBOOK_RESPONSE/, 'Notebook must acknowledge the handoff');
+
 
 // Regression: selecting Shor discrete-log must build its configuration form.
 // The previous implementation read N/a/b before those controls existed and
