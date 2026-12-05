@@ -47,6 +47,12 @@ The schema and existing tests were inspected. The workflow defines a `pull_reque
 
 **Regression coverage:** `tests/oracle-library.test.js` checks that the generated Shor discrete-log block initializes `work[0]` and uses the modular permutation gates.
 
+**Additional confirmed issue:** The controlled exponent-register loop originally reused the same U_a and U_b for every control qubit instead of applying U_a^(2^j) and U_b^(2^j). That would encode the wrong controlled powers for phase estimation.
+
+**Additional fix:** Each loop iteration now constructs the corresponding modular multiplier with pow(a, 2**j, N) and pow(b, 2**j, N) before appending its controlled gate.
+
+**Regression coverage:** The Oracle Library test now checks both controlled-power expressions.
+
 ### 3. Medium — Quantum-counting export encoded literal backslash-n text
 
 **File:** `quolab-nexus-oracle-library.js`
