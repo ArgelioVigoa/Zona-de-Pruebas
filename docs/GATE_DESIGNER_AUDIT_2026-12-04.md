@@ -77,6 +77,18 @@ The schema and existing tests were inspected. The workflow defines a `pull_reque
 
 **Regression coverage:** `tests/custom-gate-math.test.js` verifies the saved-gate renderer uses text nodes and does not assign saved data to `innerHTML`.
 
+### 5. High — Gate Designer / Oracle Library Qiskit handoff was not handled by Notebook
+
+**Files:** quolab-nexus-quantum-notebook.html and tests/oracle-library.test.js
+
+**Reproduction:** From Gate Designer or Oracle Library, use the “Send Qiskit to Notebook” action while Quantum Notebook is open.
+
+**Cause:** The ecosystem shell already forwarded OPENQ_CUSTOM_GATE_NOTEBOOK to the Notebook iframe and waited for OPENQ_CUSTOM_GATE_NOTEBOOK_RESPONSE, but the Notebook page had no receiver for that message. The Qiskit snippet was therefore not inserted and the sender received no acknowledgement.
+
+**Fix:** Added a same-origin, parent-source-validated Notebook message handler. It rejects empty/oversized snippets and read-only exposition mode, creates a circuit cell, preserves the full Qiskit source through syncCircuitCellFromCode, renders the cell, saves the notebook and returns an acknowledgement.
+
+**Regression coverage:** tests/oracle-library.test.js checks the message receiver, origin/source validation, source preservation and response event.
+
 ## Preserved files and boundaries
 
 The fixes are limited to the Oracle Library, Gate Designer saved-list rendering, regression tests and this report. The existing custom-gate schema, oracle illustrations, Architect/Notebook integration files and tool connector were not replaced or deleted. No backend, Supabase secrets/configuration, deployment workflow or `main` branch changes were made.
