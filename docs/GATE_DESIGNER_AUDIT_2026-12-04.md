@@ -103,7 +103,7 @@ The existing workflow `.github/workflows/validate-gate-designer.yml` runs:
 4. Syntax checks for inline JavaScript in root HTML files.
 5. Integration-contract checks for Gate Designer, Architect and Notebook.
 
-The new regression assertions are included in the two test files invoked by this workflow. A draft PR to `main` is required to trigger the workflow. **CI has not yet been observed for this branch**, so no passing test result is claimed in this report.
+The new regression assertions are included in the two test files invoked by this workflow. A draft PR to `main` triggered the workflow. The run for source commit `fe73bfa7ad04c6a17ff9d3d4083c5f4cfb32dc9c` completed with **success**: schema/matrix tests, Oracle Library syntax and regression tests, all inline JavaScript syntax checks, and integration-contract checks passed. [GitHub Actions run #47474562855](https://github.com/ArgelioVigoa/Zona-de-Pruebas/actions/runs/47474562855). This validates the committed source at that SHA; any later commit must be checked separately.
 
 ## Limitations
 
