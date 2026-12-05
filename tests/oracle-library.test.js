@@ -14,4 +14,32 @@ for (const contract of ['qc.diagonal','mcx_pattern','QuantumCircuit(2*n)','pow(a
 assert(designer.includes('quolab-nexus-oracle-library.js'), 'oracle library script is not loaded');
 assert(source.includes('OPENQ_CUSTOM_GATE_NOTEBOOK'), 'Notebook handoff missing');
 assert(source.includes('olcustom'), 'custom-oracle entry point missing');
+
+// Regression: selecting Shor discrete-log must build its configuration form.
+// The previous implementation read N/a/b before those controls existed and
+// returned generated code from the UI-selection function.
+const selectStart = source.indexOf('function select(id)');
+const selectEnd = source.indexOf('function updateTotal()', selectStart);
+assert.ok(selectStart >= 0 && selectEnd > selectStart, 'oracle selection function must exist');
+const selectSource = source.slice(selectStart, selectEnd);
+assert.match(selectSource, /if\(id==='shord'\)f=field\('N'/);
+assert.match(selectSource, /field\('b','Base b coprima con N'/);
+assert.doesNotMatch(selectSource, /\$\('N'\)\.value/, 'selection must not read unrendered Shor fields');
+assert.doesNotMatch(selectSource, /return head\+/, 'selection must not generate code');
+
+const generateStart = source.indexOf('function generate()');
+const shordStart = source.indexOf("if(id==='shord')", generateStart);
+const qpeStart = source.indexOf("if(id==='qpe')", shordStart);
+assert.ok(shordStart >= 0 && qpeStart > shordStart, 'Shor discrete-log generator must exist');
+const shordGenerator = source.slice(shordStart, qpeStart);
+assert.match(shordGenerator, /qc\.x\(work\[0\]\)/, 'Shor discrete-log work register must start in |1>');
+assert.match(shordGenerator, /PermutationGate/, 'Shor discrete-log must construct modular permutation gates');
+
+const countStart = source.indexOf("if(id==='count')", generateStart);
+const buildStart = source.indexOf('\n}\nfunction build', countStart);
+assert.ok(countStart >= 0 && buildStart > countStart, 'quantum counting generator must exist');
+const countGenerator = source.slice(countStart, buildStart);
+assert.ok(countGenerator.includes('\\n'), 'generated Python must use newline escapes');
+assert.ok(!countGenerator.includes('\\\\n'), 'generated Python must not contain literal backslash-n text');
+
 console.log('Oracle library contracts OK');
