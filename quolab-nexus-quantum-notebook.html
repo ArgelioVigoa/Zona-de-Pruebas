@@ -2517,6 +2517,25 @@ window.addEventListener('message',e=>{
   const d=e.data||{};
   if(typeof d.type==='string'&&d.type.indexOf('QCOL_')===0)d.type='OPENQ_'+d.type.slice(5); // compat. módulos antiguos
 
+  // Same-origin handoff from Gate Designer / Oracle Library.
+  if(d.type==='OPENQ_CUSTOM_GATE_NOTEBOOK'){
+    if(e.source!==window.parent||e.origin!==location.origin)return;
+    const respond=(ok,message,cellId)=>window.parent.postMessage({type:'OPENQ_CUSTOM_GATE_NOTEBOOK_RESPONSE',requestId:d.requestId,ok,message,cellId},location.origin);
+    if(_expositionMode){respond(false,'This notebook is read-only.');return;}
+    if(typeof d.code!=='string'||!d.code.trim()||d.code.length>30000){respond(false,'Invalid or oversized Qiskit snippet.');return;}
+    try{
+      if(!_initialized)showUI({name:'Guest',role:'guest'});
+      addCellAt(-1,'circuit');
+      const cell=cells[cells.length-1];
+      if(!cell)throw new Error('Could not create a notebook circuit cell.');
+      syncCircuitCellFromCode(cell,d.code);
+      cell.editorOpen=true;
+      renderCells();focusCell(cell.id);saveCurrentNb(false);
+      respond(true,'Qiskit snippet added to a new Notebook circuit cell.',cell.id);
+    }catch(err){respond(false,err&&err.message?err.message:'Notebook import failed.');}
+    return;
+  }
+
   // ===== DEEP LINK: abrir un notebook publicado por su ID (#notebook/ID) =====
   if(d.type==='OPENQ_DEEPLINK' && d.kind==='nb' && d.id){
     (async()=>{

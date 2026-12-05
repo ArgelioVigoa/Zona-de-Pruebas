@@ -27,3 +27,14 @@ assert.equal(sw[2][1][0],1,'SWAP must exchange |01> and |10>');
 assert.equal(valid(kron(I(2),gates.H)),true,'q0 LSB tensor embedding must be unitary');
 assert.equal(valid([[C(1),C(0)],[C(0),C(2)]]),false,'non-unitary matrix must be rejected');
 console.log('Custom gate matrix regression tests passed.');
+
+const fs = require('node:fs');
+const designerSource = fs.readFileSync('quolab-nexus-gate-designer.html', 'utf8');
+const savedStart = designerSource.indexOf('function renderSaved(){');
+const savedEnd = designerSource.indexOf('\nfunction load(p)', savedStart);
+assert.ok(savedStart >= 0 && savedEnd > savedStart, 'saved-gate renderer must exist');
+const savedRenderer = designerSource.slice(savedStart, savedEnd);
+assert.match(savedRenderer, /label\.textContent=/, 'saved gate labels must be rendered as text');
+assert.doesNotMatch(savedRenderer, /\.innerHTML\s*=/, 'saved gate data must never be interpolated into HTML');
+assert.match(savedRenderer, /dataset\.load=/, 'saved gate controls must use DOM data attributes');
+console.log('Custom gate saved-library rendering security tests passed.');
