@@ -718,7 +718,11 @@ body::before{content:'';position:fixed;inset:0;
     </div>
   </div>
 
-<div class="screen" id="screen-nexus-connectors"><div class="screen-hdr"><button class="btn-back" onclick="QuOLabNexus.nav('home')">← MENU</button><div class="screen-title">NEXUS CONNECTORS</div><button class="hbtn ai-btn" onclick="QuOLabNexus.toggleAI()">QNexusAi</button></div><div class="module-iframe-wrap" id="nexus-connectors-wrap"><div id="nexus-connectors-ph"></div></div></div>
+<div class="screen" id="screen-gate-designer">
+    <div class="screen-hdr"><button class="btn-back" onclick="QuOLabNexus.nav('home')">← MENU</button><div class="screen-title">⚙ QUANTUM GATE DESIGNER</div></div>
+    <div class="module-iframe-wrap" id="gate-designer-wrap"><div id="gate-designer-ph"></div></div>
+  </div>
+  <div class="screen" id="screen-nexus-connectors"><div class="screen-hdr"><button class="btn-back" onclick="QuOLabNexus.nav('home')">← MENU</button><div class="screen-title">NEXUS CONNECTORS</div><button class="hbtn ai-btn" onclick="QuOLabNexus.toggleAI()">QNexusAi</button></div><div class="module-iframe-wrap" id="nexus-connectors-wrap"><div id="nexus-connectors-ph"></div></div></div>
   <div class="screen" id="screen-account">
     <div class="screen-hdr">
       <button class="btn-back" onclick="QuOLabNexus.nav('home')">← MENU</button>
@@ -1097,6 +1101,7 @@ class QuOLabNexusConfigSyncReader {
     'quantum-puzzle':'quolab-nexus-quantum-puzzle.html',
     'quantum-app-studio':'quolab-nexus-app-studio.html',
     'circuit-researcher':'quolab-nexus-circuit-researcher.html',
+    'gate-designer':'quolab-nexus-gate-designer.html',
   };
 
   let curUser = null;
@@ -2408,6 +2413,11 @@ class QuOLabNexusConfigSyncReader {
         delay:.15, show:true, locked: false,
       },
 
+      {
+        screen:'gate-designer', icon:'⚙️', title:'QUANTUM GATE DESIGNER', badge:'badge-new', badgeTxt:'DESIGN',
+        desc:'Design custom quantum gates and oracles, inspect their unitary matrices, validate them and generate Qiskit code.',
+        delay:.22, show:true,
+      },
       {
         screen:'circuit-researcher', icon:'⚛', title:'QUANTUM CIRCUIT RESEARCHER', badge:'badge-new', badgeTxt:'RESEARCH',
         desc:'Inspect every circuit layer with synchronized Bloch spheres, state vectors, operator matrices and ideal noiseless evolution.', delay:.2, show:true,
